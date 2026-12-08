@@ -1,0 +1,22 @@
+# 비공식 학습은 직무만족을 바꾸는가
+
+피플애널리틱스 People Analytics 기말 개인프로젝트 웹 리포트 · 나인경 (U2025038)
+
+- 웹 리포트: https://pa.pionra.work
+- 데이터: 한국직업능력연구원 인적자본기업패널 2기(HCCPⅡ) 근로자 1~4차 원자료 (2020–2023), 실데이터
+
+## 구성
+| 경로 | 내용 |
+|---|---|
+| `index.html` | 웹 리포트 (Plotly.js, 서버 없이 작동) |
+| `results.json` | 페이지에 쓰인 집계 결과 (계수·신뢰구간·집단별 표본 수) |
+| `analysis/01_build.py` | 1~4차 통합, 변수 코딩, 표본 확정 |
+| `analysis/02_main.py` | 기술통계, OLS·HLM, 강건성 |
+| `analysis/03_panel.py` | 개인 고정효과, 반복 응답 구조 점검 |
+| `analysis/04_moderation.py` | 소통·기업규모 조절 |
+| `analysis/05_sem.py` | 구조방정식, 기업 군집 부트스트랩 |
+| `analysis/06_export.py` | 웹용 집계 결과 생성 |
+
+## 원자료 안내
+HCCP 원자료는 이 저장소에 포함하지 않습니다. 재현하려면 한국직업능력연구원(https://da.krivet.re.kr)에서 원자료를 직접 내려받아 `analysis/01_build.py`의 경로를 맞춘 뒤 순서대로 실행하세요.
+필요 패키지: pandas, numpy, statsmodels, linearmodels, semopy, matplotlib

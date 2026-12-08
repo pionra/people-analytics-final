@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>비공식 학습과 직무만족</title>
+<meta name="description" content="HCCPⅡ 2020–2023 개인 패널 분석으로 본 현장 학습 지원의 우선순위 — 피플애널리틱스 기말 개인프로젝트 웹 리포트">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"></script>
+<style>
+:root{
+  --bg:#f7f7f8; --surface:#ffffff; --surface-2:#f4f4f5; --text:#18181b; --text-2:#52525b; --text-3:#71717a;
+  --border:#e4e4e7; --accent:#2563a8; --accent-bg:#eff6ff; --s1:#257de0; --s2:#f47230; --warn-bg:#fff7ed; --warn:#9a3412;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#111113; --surface:#1b1b1e; --surface-2:#232327; --text:#f4f4f5; --text-2:#c4c4cc; --text-3:#9c9ca5;
+  --border:#2e2e33; --accent:#6aabf1; --accent-bg:#14243a; --s1:#338ced; --s2:#e76624; --warn-bg:#2a1a10; --warn:#fdba74; } }
+:root[data-theme="dark"]{ --bg:#111113; --surface:#1b1b1e; --surface-2:#232327; --text:#f4f4f5; --text-2:#c4c4cc; --text-3:#9c9ca5;
+  --border:#2e2e33; --accent:#6aabf1; --accent-bg:#14243a; --s1:#338ced; --s2:#e76624; --warn-bg:#2a1a10; --warn:#fdba74; }
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;line-height:1.65;font-size:15px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+header.top .wrap{display:flex;align-items:center;gap:16px;height:52px;overflow-x:auto}
+header.top b{font-weight:600;white-space:nowrap;font-size:14px}
+nav a{color:var(--text-2);text-decoration:none;font-size:13.5px;white-space:nowrap;padding:6px 8px;border-radius:6px}
+nav a:hover{background:var(--surface-2);color:var(--text)}
+nav{display:flex;gap:2px;margin-left:auto}
+section{padding:44px 0 8px}
+.eyebrow{color:var(--accent);font-weight:600;font-size:13px;letter-spacing:.02em}
+h1{font-size:clamp(26px,4.4vw,38px);line-height:1.25;margin:6px 0 10px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:22px;margin:4px 0 6px;font-weight:700}
+.lede{color:var(--text-2);font-size:16px;max-width:760px;margin:0}
+.muted{color:var(--text-3);font-size:13px}
+.tag{display:inline-block;background:var(--accent-bg);color:var(--accent);font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;margin-bottom:12px}
+.grid{display:grid;gap:12px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:22px 0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.kpi .l{color:var(--text-3);font-size:13px}
+.kpi .v{font-size:28px;font-weight:700;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.kpi .s{color:var(--text-2);font-size:13px}
+.msg{border-left:3px solid var(--accent);background:var(--accent-bg);padding:14px 16px;border-radius:0 10px 10px 0;margin:18px 0}
+.msg ol{margin:6px 0 0;padding-left:20px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 6px}
+.seg{display:inline-flex;background:var(--surface-2);border-radius:9px;padding:3px;border:1px solid var(--border)}
+.seg button{border:0;background:transparent;color:var(--text-2);font:inherit;font-size:13.5px;padding:6px 12px;border-radius:7px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08);font-weight:600}
+select{font:inherit;font-size:13.5px;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.chart{width:100%;height:380px}
+details{margin-top:6px}
+summary{cursor:pointer;color:var(--text-2);font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--border);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--text-3);font-weight:600}
+.note{font-size:13.5px;color:var(--text-2);margin:10px 0 0}
+.sim{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+@media (max-width:760px){.sim{grid-template-columns:1fr}}
+.row{display:grid;grid-template-columns:110px 1fr 52px;gap:10px;align-items:center;margin:8px 0}
+.row label{font-size:13.5px}
+.row output{font-variant-numeric:tabular-nums;text-align:right;font-size:13.5px}
+.row .ns{color:var(--text-3);font-size:11.5px;display:block}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.big{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;margin:2px 0}
+.warn{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:13px;margin-top:12px}
+.cols2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+footer{border-top:1px solid var(--border);margin-top:48px;padding:22px 0 40px;color:var(--text-3);font-size:13px}
+a{color:var(--accent)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--text-2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <b>비공식 학습 × 직무만족</b>
+  <nav aria-label="섹션"><a href="#summary">결론</a><a href="#compare">효과 비교</a><a href="#explore">조건별</a><a href="#sim">시뮬레이터</a><a href="#method">방법</a></nav>
+</div></header>
+
+<main class="wrap">
+<section id="summary">
+  <span class="tag">실데이터 · HCCPⅡ 근로자 1~4차 (2020–2023)</span>
+  <div class="eyebrow">피플애널리틱스 기말 개인프로젝트 · 웹 리포트</div>
+  <h1>비공식 학습은 직무만족을 바꾸는가</h1>
+  <p class="lede">현장 중심 기술회사가 제한된 자원으로 학습을 지원한다면 무엇을 먼저 해야 할까요. 38,785건의 응답과 같은 사람을 여러 해 추적한 8,206명의 변화를 분석했습니다.</p>
+  <div class="grid kpis">
+    <div class="card kpi"><div class="l">상사 코칭 · 개인 내 변화</div><div class="v" id="k1">—</div><div class="s">직무만족 5점 척도 변화</div></div>
+    <div class="card kpi"><div class="l">상사 코칭 · 만족(4~5점) 확률</div><div class="v" id="k2">—</div><div class="s" id="k2s">—</div></div>
+    <div class="card kpi"><div class="l">개인 내에서도 유지된 유형</div><div class="v">2 / 5</div><div class="s">상사 코칭, 플랫폼 공유</div></div>
+    <div class="card kpi"><div class="l">분석 표본</div><div class="v" id="k4">—</div><div class="s" id="k4s">—</div></div>
+  </div>
+  <div class="msg"><b>결론과 우선순위</b>
+    <ol>
+      <li><b>1순위 · 상사(선임) 코칭 체계화</b> — 같은 사람의 참여가 바뀌어도 만족과의 관계가 유지된 가장 견고한 방식입니다.</li>
+      <li><b>2순위 · 노하우 기록 + 정기 회의 검토</b> — 기록(플랫폼 공유)은 소통이 원활한 조직에서만 효과가 나타났습니다.</li>
+      <li><b>보류 · 동료 코칭·직무순환 확대</b> — 횡단 효과는 있지만 개인 내 변화에서는 0과 구별되지 않았습니다.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="compare">
+  <div class="eyebrow">② 효과 비교</div>
+  <h2>무엇이 진짜로 남는가</h2>
+  <p class="lede">횡단 분석은 "어떤 학습을 하는 사람이 만족하는가"를, 개인 고정효과는 "같은 사람이 학습을 시작하거나 멈췄을 때 만족이 함께 변했는가"를 보여 줍니다. 버튼을 눌러 비교해 보세요.</p>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="분석 선택">
+      <button aria-pressed="false" data-v="cross">횡단 분석</button>
+      <button aria-pressed="false" data-v="fe">개인 고정효과</button>
+      <button aria-pressed="true" data-v="both">둘 다</button>
+    </div>
+    <div class="legend" id="lg1"></div>
+  </div>
+  <div class="card"><div id="c1" class="chart" role="img" aria-label="학습 유형별 계수와 95% 신뢰구간"></div>
+    <details><summary>표로 보기</summary><table id="t1"></table></details></div>
+  <p class="note">점은 다른 조건을 통제한 뒤 참여자와 비참여자의 직무만족 차이(5점 척도), 선은 95% 신뢰구간입니다. 신뢰구간이 0을 지나면 통계적으로 0과 구별되지 않습니다.</p>
+</section>
+
+<section id="explore">
+  <div class="eyebrow">③ 조건별 탐색</div>
+  <h2>소규모 기업에서도 같을까</h2>
+  <p class="lede">연도, 산업, 기업규모별로 나눠 다시 추정한 횡단 계수입니다. 상사 코칭과 플랫폼 공유의 상위 순위는 모든 조건에서 유지됩니다.</p>
+  <div class="controls">
+    <select id="dim" aria-label="기준"><option value="by_size">기업규모</option><option value="by_year">조사연도</option><option value="by_ind">산업</option></select>
+    <select id="grp" aria-label="집단"></select>
+    <span class="muted" id="grpn"></span>
+  </div>
+  <div class="card"><div id="c2" class="chart" role="img" aria-label="선택한 집단의 학습 유형별 계수"></div>
+    <details><summary>표로 보기</summary><table id="t2"></table></details></div>
+</section>
+
+<section id="sim">
+  <div class="eyebrow">④ What-if 시뮬레이터</div>
+  <h2>우리 조직에 적용한다면</h2>
+  <p class="lede">학습 유형별 참여율을 바꿨을 때 직무만족(4~5점) 직원 비율이 어느 범위에서 달라질 수 있는지 추정합니다. 기본값은 약 30명 규모의 사례 조직입니다.</p>
+  <div class="grid sim" style="margin-top:14px">
+    <div class="card">
+      <div class="row"><label for="n">직원 수</label><input type="range" id="n" min="10" max="200" step="1" value="30"><output id="no">30</output></div>
+      <div class="row"><label for="base">현재 만족 비율</label><input type="range" id="base" min="10" max="90" step="1" value="47"><output id="baseo">47%</output></div>
+      <div class="controls" style="margin-top:4px"><div class="seg" role="group" aria-label="추정 기준">
+        <button aria-pressed="true" data-m="fe_high">개인 고정효과 기준</button><button aria-pressed="false" data-m="cross_high">횡단 기준</button></div></div>
+      <div class="muted" style="margin:10px 0 2px">참여율 변화 (현재 대비 %p)</div>
+      <div id="sliders"></div>
+    </div>
+    <div class="card" aria-live="polite">
+      <div class="muted">예상 만족 비율</div>
+      <div class="big" id="outRate">—</div>
+      <div class="muted" id="outCI">—</div>
+      <div style="height:12px"></div>
+      <div class="muted">만족 직원 수 (예상 변화)</div>
+      <div class="big" id="outN">—</div>
+      <div class="muted" id="outNCI">—</div>
+      <div id="c3" style="height:170px;margin-top:8px" role="img" aria-label="학습 유형별 기여"></div>
+      <div class="warn">⚠️ 연관성에 기반한 추정이며 인과 효과가 아닙니다. 계수는 100인 이상 기업 자료에서 추정했고, 유형 간 공분산을 무시한 근사 범위입니다. 결정은 조직 내 사후 검증과 함께 내려야 합니다.</div>
+    </div>
+  </div>
+</section>
+
+<section id="method">
+  <div class="eyebrow">⑤ 데이터와 방법</div>
+  <h2>어떻게 분석했나</h2>
+  <div class="grid cols2" style="margin-top:12px">
+    <div class="card"><b>데이터</b><p class="note">한국직업능력연구원 인적자본기업패널 2기(HCCPⅡ) 근로자 1~4차 원자료. 결측 55건 제외 38,785건, 근로자 26,603명, 기업 608개. 2개 차수 이상 응답자 8,206명으로 개인 패널을 구성했고, 성별·출생연도·입사연도 일치로 동일인임을 확인했습니다.</p></div>
+    <div class="card"><b>모형</b><p class="note">다중회귀(기업 군집 표준오차), 기업 무선절편 다층모형, 개인·연도 고정효과, 연도 쌍별 1차 차분, 소통·규모 조절, 구조방정식(2023, 기업 군집 부트스트랩). 통제: 연령, 성별, 학력, 근속, 직급, 산업, 규모, 연도.</p></div>
+    <div class="card"><b>이론</b><p class="note">상황학습이론(Lave &amp; Wenger, 1991), 지식 유형론(Nonaka &amp; Takeuchi, 1995), 사회교환·조직지원 인식(Eisenberger 외, 1986; Kurtessis 외, 2017), 자기결정이론(Van den Broeck 외, 2016). 상사 코칭은 조직을 대표하는 대리인의 지원 신호로 해석됩니다.</p></div>
+    <div class="card"><b>윤리와 데이터 이용</b><p class="note">이 페이지에는 집계된 계수와 신뢰구간만 담겨 있으며 원자료나 개인 단위 값은 없습니다. 학습 참여 정보는 개인 평가에 쓰지 않고 익명 집계로만 활용할 것을 제안합니다.</p></div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  데이터 출처: 한국직업능력연구원 (2026). 인적자본기업패널 2기(HCCPⅡ) 1~4차 근로자 원자료 [데이터 세트]. 원자료는 KRIVET에서 직접 신청할 수 있습니다.<br>
+  나인경 (U2025038) · 피플애널리틱스 People Analytics 기말 개인프로젝트 · 분석 코드와 이 페이지의 집계 결과는 GitHub 저장소에 공개되어 있습니다.
+</div></footer>
+
+<script>
+const R = {"meta":{"source":"한국직업능력연구원 인적자본기업패널 2기(HCCPⅡ) 근로자 1~4차 (2020~2023)","n":38785,"workers":26603,"firms":608,"panel_workers":8206,"labels":{"peer_coach":"동료 코칭","sup_coach":"상사 코칭","know_share":"노하우 공유","platform":"플랫폼 공유","rotation":"직무순환"},"sat_mean":3.442,"sat_high":0.4721},"cross":{"peer_coach":{"b":0.0563,"lo":0.0321,"hi":0.0806,"p":0.0},"sup_coach":{"b":0.1031,"lo":0.0795,"hi":0.1267,"p":0.0},"know_share":{"b":0.0655,"lo":0.0407,"hi":0.0903,"p":0.0},"platform":{"b":0.1787,"lo":0.1541,"hi":0.2033,"p":0.0},"rotation":{"b":0.06,"lo":0.0328,"hi":0.0871,"p":0.0}},"fe":{"peer_coach":{"b":0.0032,"lo":-0.0547,"hi":0.0611,"p":0.9139},"sup_coach":{"b":0.1161,"lo":0.0577,"hi":0.1744,"p":0.0001},"know_share":{"b":0.0409,"lo":-0.0164,"hi":0.0981,"p":0.1617},"platform":{"b":0.061,"lo":0.006,"hi":0.1159,"p":0.0298},"rotation":{"b":0.0082,"lo":-0.0465,"hi":0.0628,"p":0.7689}},"cross_high":{"peer_coach":{"b":0.0274,"lo":0.0097,"hi":0.0451,"p":0.0024},"sup_coach":{"b":0.0586,"lo":0.0427,"hi":0.0745,"p":0.0},"know_share":{"b":0.0359,"lo":0.0185,"hi":0.0532,"p":0.0001},"platform":{"b":0.0993,"lo":0.0828,"hi":0.1159,"p":0.0},"rotation":{"b":0.0364,"lo":0.0186,"hi":0.0543,"p":0.0001}},"fe_high":{"peer_coach":{"b":0.0061,"lo":-0.0342,"hi":0.0464,"p":0.7652},"sup_coach":{"b":0.0505,"lo":0.0096,"hi":0.0913,"p":0.0154},"know_share":{"b":0.0212,"lo":-0.0182,"hi":0.0607,"p":0.2911},"platform":{"b":0.0308,"lo":-0.0077,"hi":0.0693,"p":0.1171},"rotation":{"b":0.0103,"lo":-0.0279,"hi":0.0486,"p":0.596}},"participation":{"2020":{"peer_coach":0.5271,"sup_coach":0.5854,"know_share":0.6316,"platform":0.4207,"rotation":0.2522},"2021":{"peer_coach":0.5285,"sup_coach":0.582,"know_share":0.6234,"platform":0.4021,"rotation":0.3051},"2022":{"peer_coach":0.5425,"sup_coach":0.5905,"know_share":0.6259,"platform":0.4269,"rotation":0.3529},"2023":{"peer_coach":0.5388,"sup_coach":0.5842,"know_share":0.569,"platform":0.3169,"rotation":0.3034}},"by_year":{"2020":{"peer_coach":{"b":0.0483,"lo":0.0096,"hi":0.087,"p":0.0143},"sup_coach":{"b":0.1119,"lo":0.0739,"hi":0.1499,"p":0.0},"know_share":{"b":0.0625,"lo":0.0246,"hi":0.1004,"p":0.0012},"platform":{"b":0.199,"lo":0.1633,"hi":0.2347,"p":0.0},"rotation":{"b":0.0353,"lo":-0.0068,"hi":0.0773,"p":0.0999}},"2021":{"peer_coach":{"b":0.0707,"lo":0.0346,"hi":0.1068,"p":0.0001},"sup_coach":{"b":0.0991,"lo":0.0626,"hi":0.1356,"p":0.0},"know_share":{"b":0.0594,"lo":0.0217,"hi":0.0971,"p":0.002},"platform":{"b":0.2201,"lo":0.1816,"hi":0.2586,"p":0.0},"rotation":{"b":0.0302,"lo":-0.0102,"hi":0.0706,"p":0.1429}},"2022":{"peer_coach":{"b":0.08,"lo":0.0397,"hi":0.1204,"p":0.0001},"sup_coach":{"b":0.1077,"lo":0.0696,"hi":0.1457,"p":0.0},"know_share":{"b":0.0755,"lo":0.0363,"hi":0.1147,"p":0.0002},"platform":{"b":0.124,"lo":0.086,"hi":0.1619,"p":0.0},"rotation":{"b":0.0419,"lo":0.0025,"hi":0.0814,"p":0.0371}},"2023":{"peer_coach":{"b":0.0234,"lo":-0.0281,"hi":0.0749,"p":0.3725},"sup_coach":{"b":0.093,"lo":0.0435,"hi":0.1424,"p":0.0002},"know_share":{"b":0.0684,"lo":0.0152,"hi":0.1217,"p":0.0118},"platform":{"b":0.1564,"lo":0.1037,"hi":0.2091,"p":0.0},"rotation":{"b":0.1271,"lo":0.0705,"hi":0.1836,"p":0.0}}},"by_size":{"1000인이상":{"peer_coach":{"b":0.075,"lo":-0.0096,"hi":0.1597,"p":0.0823},"sup_coach":{"b":0.0851,"lo":0.0107,"hi":0.1596,"p":0.025},"know_share":{"b":0.0244,"lo":-0.0648,"hi":0.1136,"p":0.5918},"platform":{"b":0.1591,"lo":0.0677,"hi":0.2505,"p":0.0006},"rotation":{"b":0.1309,"lo":0.0447,"hi":0.2171,"p":0.0029}},"100~299인":{"peer_coach":{"b":0.0512,"lo":0.0208,"hi":0.0816,"p":0.001},"sup_coach":{"b":0.0992,"lo":0.0684,"hi":0.13,"p":0.0},"know_share":{"b":0.0842,"lo":0.0538,"hi":0.1146,"p":0.0},"platform":{"b":0.1725,"lo":0.1402,"hi":0.2047,"p":0.0},"rotation":{"b":0.044,"lo":0.0107,"hi":0.0773,"p":0.0096}},"300~999인":{"peer_coach":{"b":0.0619,"lo":0.018,"hi":0.1059,"p":0.0057},"sup_coach":{"b":0.1167,"lo":0.0755,"hi":0.158,"p":0.0},"know_share":{"b":0.0417,"lo":-0.0066,"hi":0.0901,"p":0.0909},"platform":{"b":0.1935,"lo":0.1545,"hi":0.2325,"p":0.0},"rotation":{"b":0.0655,"lo":0.0159,"hi":0.115,"p":0.0096}}},"by_ind":{"금융":{"peer_coach":{"b":0.0777,"lo":-0.0294,"hi":0.1849,"p":0.155},"sup_coach":{"b":0.0676,"lo":-0.0009,"hi":0.1361,"p":0.0532},"know_share":{"b":0.1082,"lo":0.0305,"hi":0.1859,"p":0.0063},"platform":{"b":0.1705,"lo":0.0996,"hi":0.2413,"p":0.0},"rotation":{"b":0.0969,"lo":-0.0109,"hi":0.2046,"p":0.078}},"비금융서비스":{"peer_coach":{"b":0.0481,"lo":-0.0182,"hi":0.1144,"p":0.155},"sup_coach":{"b":0.0932,"lo":0.0296,"hi":0.1568,"p":0.0041},"know_share":{"b":0.0562,"lo":-0.0077,"hi":0.12,"p":0.0846},"platform":{"b":0.175,"lo":0.1095,"hi":0.2404,"p":0.0},"rotation":{"b":0.0526,"lo":-0.0225,"hi":0.1277,"p":0.1699}},"제조":{"peer_coach":{"b":0.058,"lo":0.0313,"hi":0.0846,"p":0.0},"sup_coach":{"b":0.1073,"lo":0.0811,"hi":0.1336,"p":0.0},"know_share":{"b":0.0667,"lo":0.0385,"hi":0.0948,"p":0.0},"platform":{"b":0.1798,"lo":0.1521,"hi":0.2076,"p":0.0},"rotation":{"b":0.0555,"lo":0.0265,"hi":0.0845,"p":0.0002}}},"by_size_n":{"100~299인":23806,"300~999인":11303,"1000인이상":3676},"by_ind_n":{"제조":30786,"비금융서비스":6021,"금융":1978},"sem":{"peer_coach":{"a(학습→신뢰)":0.0397,"직접(학습→만족)":-0.0051,"간접(a×b)":0.0328,"간접 95%CI 하한":-0.0089,"간접 95%CI 상한":0.0837,"간접 비중":1.1855},"sup_coach":{"a(학습→신뢰)":0.0947,"직접(학습→만족)":0.0215,"간접(a×b)":0.0782,"간접 95%CI 하한":0.0296,"간접 95%CI 상한":0.1194,"간접 비중":0.7845},"know_share":{"a(학습→신뢰)":0.0411,"직접(학습→만족)":0.0666,"간접(a×b)":0.0339,"간접 95%CI 하한":-0.0072,"간접 95%CI 상한":0.0766,"간접 비중":0.3374},"platform":{"a(학습→신뢰)":0.2055,"직접(학습→만족)":-0.0157,"간접(a×b)":0.1698,"간접 95%CI 하한":0.1287,"간접 95%CI 상한":0.2097,"간접 비중":1.1018},"rotation":{"a(학습→신뢰)":0.1183,"직접(학습→만족)":0.0171,"간접(a×b)":0.0977,"간접 95%CI 하한":0.0581,"간접 95%CI 상한":0.1447,"간접 비중":0.851}},"by_year_n":{"2023":10731,"2021":9516,"2022":9512,"2020":9026},"raw_diff":{"peer_coach":0.2165,"sup_coach":0.2306,"know_share":0.232,"platform":0.2923,"rotation":0.2137},"female_gap":{"sup_coach":[0.6,0.551]}};
+const ORDER = ['sup_coach','platform','know_share','peer_coach','rotation'];
+const K = R.meta.labels;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = (x,d=3) => (x>0?'+':'')+x.toFixed(d);
+const pct = x => (x*100).toFixed(1)+'%';
+
+// KPI
+document.getElementById('k1').textContent = fmt(R.fe.sup_coach.b)+'점';
+document.getElementById('k2').textContent = fmt(R.fe_high.sup_coach.b*100,1)+'%p';
+document.getElementById('k2s').textContent = `95% CI ${(R.fe_high.sup_coach.lo*100).toFixed(1)}~${(R.fe_high.sup_coach.hi*100).toFixed(1)}%p`;
+document.getElementById('k4').textContent = R.meta.n.toLocaleString()+'건';
+document.getElementById('k4s').textContent = `반복 응답 ${R.meta.panel_workers.toLocaleString()}명 · 기업 ${R.meta.firms}개`;
+
+function layout(xTitle){
+  return {margin:{l:96,r:24,t:8,b:48},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',
+    font:{family:'Pretendard, sans-serif',size:13,color:css('--text-2')},
+    xaxis:{title:{text:xTitle,font:{size:12}},zeroline:true,zerolinecolor:css('--text-3'),zerolinewidth:1,gridcolor:css('--border'),tickformat:'.2f'},
+    yaxis:{autorange:'reversed',zeroline:false,gridcolor:'rgba(0,0,0,0)',tickfont:{size:13,color:css('--text')}},
+    showlegend:false,hoverlabel:{font:{family:'Pretendard'}},bargap:.4};
+}
+const cfg = {displayModeBar:false,responsive:true};
+function dotTrace(src,name,color,offset){
+  const y = ORDER.map(v=>K[v]);
+  return {type:'scatter',mode:'markers',name, x:ORDER.map(v=>src[v].b), y,
+    marker:{size:11,color,line:{color:css('--surface'),width:2}},
+    error_x:{type:'data',symmetric:false,array:ORDER.map(v=>src[v].hi-src[v].b),arrayminus:ORDER.map(v=>src[v].b-src[v].lo),color,thickness:2.2,width:0},
+    yaxis:'y', offsetgroup:name,
+    customdata:ORDER.map(v=>[src[v].lo,src[v].hi,src[v].p]),
+    hovertemplate:`<b>%{y}</b> · ${name}<br>계수 %{x:.3f}<br>95% CI [%{customdata[0]:.3f}, %{customdata[1]:.3f}]<br>p = %{customdata[2]:.3f}<extra></extra>`,
+    transforms:[], _offset:offset};
+}
+function shift(tr){ // vertical offset for paired dots
+  const cats = ORDER.map(v=>K[v]);
+  tr.y = cats.map((c,i)=>i + tr._offset); return tr;
+}
+function drawCompare(mode){
+  const tr=[];
+  if(mode!=='fe') tr.push(shift(dotTrace(R.cross,'횡단 분석',css('--s1'),mode==='both'?-0.15:0)));
+  if(mode!=='cross') tr.push(shift(dotTrace(R.fe,'개인 고정효과',css('--s2'),mode==='both'?0.15:0)));
+  const L = layout('직무만족 차이 (참여 − 비참여, 5점 척도)');
+  L.yaxis = {...L.yaxis, tickmode:'array', tickvals:ORDER.map((_,i)=>i), ticktext:ORDER.map(v=>K[v]), range:[ORDER.length-0.5,-0.5], autorange:false};
+  L.xaxis.range=[-0.08,0.24];
+  Plotly.react('c1',tr,L,cfg);
+  const lg=[]; if(mode!=='fe') lg.push(`<span><i style="background:${css('--s1')}"></i>횡단 분석 (38,785건)</span>`);
+  if(mode!=='cross') lg.push(`<span><i style="background:${css('--s2')}"></i>개인 고정효과 (8,206명)</span>`);
+  document.getElementById('lg1').innerHTML=lg.join('');
+  const sig = e => e.p<.05 ? '' : ' (n.s.)';
+  document.getElementById('t1').innerHTML = '<tr><th>학습 유형</th><th>횡단 [95% CI]</th><th>개인 고정효과 [95% CI]</th></tr>'+
+    ORDER.map(v=>`<tr><td>${K[v]}</td><td>${R.cross[v].b.toFixed(3)} [${R.cross[v].lo.toFixed(3)}, ${R.cross[v].hi.toFixed(3)}]${sig(R.cross[v])}</td><td>${R.fe[v].b.toFixed(3)} [${R.fe[v].lo.toFixed(3)}, ${R.fe[v].hi.toFixed(3)}]${sig(R.fe[v])}</td></tr>`).join('');
+}
+document.querySelectorAll('#compare .seg button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#compare .seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  drawCompare(b.dataset.v);
+}));
+
+// explore
+const GROUP_ORDER = {by_size:['100~299인','300~999인','1000인이상'], by_year:['2020','2021','2022','2023'], by_ind:['제조','비금융서비스','금융']};
+const dimSel=document.getElementById('dim'), grpSel=document.getElementById('grp');
+function fillGroups(){ grpSel.innerHTML = GROUP_ORDER[dimSel.value].map(g=>`<option>${g}</option>`).join(''); drawExplore(); }
+function drawExplore(){
+  const d=dimSel.value, g=grpSel.value, src=R[d][g];
+  const n = (R[d+'_n']||{})[g]; document.getElementById('grpn').textContent = n? `n = ${n.toLocaleString()}` : '';
+  const tr = dotTrace(src,'횡단 분석',css('--s1'),0); shift(tr);
+  const L = layout('직무만족 차이 (참여 − 비참여, 5점 척도)');
+  L.yaxis = {...L.yaxis, tickmode:'array', tickvals:ORDER.map((_,i)=>i), ticktext:ORDER.map(v=>K[v]), range:[ORDER.length-0.5,-0.5], autorange:false};
+  L.xaxis.range=[-0.1,0.32];
+  Plotly.react('c2',[tr],L,cfg);
+  document.getElementById('t2').innerHTML='<tr><th>학습 유형</th><th>계수</th><th>95% CI</th><th>p</th></tr>'+
+    ORDER.map(v=>`<tr><td>${K[v]}</td><td>${src[v].b.toFixed(3)}</td><td>[${src[v].lo.toFixed(3)}, ${src[v].hi.toFixed(3)}]</td><td>${src[v].p<.001?'<.001':src[v].p.toFixed(3)}</td></tr>`).join('');
+}
+dimSel.addEventListener('change',fillGroups); grpSel.addEventListener('change',drawExplore);
+
+// simulator
+let simMode='fe_high';
+const sl=document.getElementById('sliders');
+sl.innerHTML = ORDER.map(v=>`<div class="row"><label for="s_${v}">${K[v]}<span class="ns" id="ns_${v}"></span></label><input type="range" id="s_${v}" min="0" max="60" step="5" value="${v==='sup_coach'?30:0}"><output id="o_${v}"></output></div>`).join('');
+function sim(){
+  const N=+document.getElementById('n').value, base=+document.getElementById('base').value/100;
+  document.getElementById('no').textContent=N; document.getElementById('baseo').textContent=Math.round(base*100)+'%';
+  const C=R[simMode]; let mid=0, lo=0, hi=0; const contrib=[];
+  ORDER.map(v=>{
+    const d=+document.getElementById('s_'+v).value/100; document.getElementById('o_'+v).textContent='+'+Math.round(d*100);
+    document.getElementById('ns_'+v).textContent = C[v].p<.05 ? '' : '0과 구별 안 됨';
+    mid+=d*C[v].b; lo+=d*C[v].lo; hi+=d*C[v].hi; contrib.push([K[v],d*C[v].b]);
+  });
+  const clamp=x=>Math.min(1,Math.max(0,x));
+  document.getElementById('outRate').textContent = pct(clamp(base+mid));
+  document.getElementById('outCI').textContent = `현재 ${pct(base)} → 범위 ${pct(clamp(base+lo))} ~ ${pct(clamp(base+hi))}`;
+  document.getElementById('outN').textContent = fmt(N*mid,1)+'명';
+  document.getElementById('outNCI').textContent = `범위 ${fmt(N*lo,1)} ~ ${fmt(N*hi,1)}명 (직원 ${N}명 기준)`;
+  const L={margin:{l:86,r:16,t:4,b:28},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Pretendard',size:12,color:css('--text-2')},
+    xaxis:{tickformat:'+.1%',gridcolor:css('--border'),zerolinecolor:css('--text-3')},yaxis:{autorange:'reversed',zeroline:false},showlegend:false};
+  Plotly.react('c3',[{type:'bar',orientation:'h',x:contrib.map(c=>c[1]),y:contrib.map(c=>c[0]),marker:{color:css('--s1')},
+    hovertemplate:'%{y}: %{x:+.2%}<extra></extra>'}],L,cfg);
+}
+document.querySelectorAll('#sim input').forEach(i=>i.addEventListener('input',sim));
+document.querySelectorAll('#sim .seg button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#sim .seg button').forEach(x=>x.setAttribute('aria-pressed',x===b)); simMode=b.dataset.m; sim();
+}));
+
+function drawAll(){ drawCompare(document.querySelector('#compare .seg [aria-pressed="true"]').dataset.v); drawExplore(); sim(); }
+fillGroups(); drawAll();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',drawAll);
+</script>
+</body>
+</html>

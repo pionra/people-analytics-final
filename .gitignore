@@ -1,0 +1,6 @@
+# 원자료는 재배포하지 않습니다
+*.txt
+*.pkl
+*.parquet
+*.xlsx
+data/
