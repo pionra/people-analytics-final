@@ -3,7 +3,7 @@ import pandas as pd, numpy as np, json, warnings
 import statsmodels.formula.api as smf
 from linearmodels.panel import PanelOLS
 warnings.filterwarnings('ignore')
-df = pd.read_pickle('/home/claude/pa/hccp_panel.pkl')
+df = pd.read_pickle('output/hccp_panel.pkl')
 L = ['peer_coach', 'sup_coach', 'know_share', 'platform', 'rotation']
 KO = dict(peer_coach='동료 코칭', sup_coach='상사 코칭', know_share='노하우 공유', platform='플랫폼 공유', rotation='직무순환')
 CTRL = 'age + I(age**2) + tenure + female + C(edu_grp) + C(rank_grp) + C(ind) + C(size) + C(year)'
@@ -38,8 +38,26 @@ out['by_ind'] = {s: {v: ci(cross(g, ctrl=CTRL.replace(' + C(ind)', '')), v) for 
 for k in ['by_size', 'by_ind']:
     col = 'size_lbl' if k == 'by_size' else 'ind_lbl'
     out[k + '_n'] = df[col].value_counts().astype(int).to_dict()
-sem = pd.read_csv('/home/claude/pa/sem.csv', index_col=0)
+sem = pd.read_csv('output/sem.csv', index_col=0)
 out['sem'] = {v: {k: round(float(sem.loc[v, k]), 4) for k in sem.columns} for v in L}
-json.dump(out, open('/home/claude/pa/results.json', 'w'), ensure_ascii=False, indent=1)
+json.dump(out, open('output/results.json', 'w'), ensure_ascii=False, indent=1)
 print('saved', len(json.dumps(out)), 'bytes')
 print('FE(만족 4~5점 확률):', {KO[v]: out['fe_high'][v]['b'] for v in L})
+
+# ---- 웹페이지 추가 항목: 단순 차이, 연도별 n, 소통 조절 예측값, 성별 참여율 ----
+out['by_year_n'] = {str(k): int(v) for k, v in df.year.value_counts().items()}
+out['raw_diff'] = {v: round(float(df.loc[df[v] == 1, 'sat'].mean() - df.loc[df[v] == 0, 'sat'].mean()), 4) for v in L}
+df['comm'] = df[['comm_org', 'voice', 'comm_dept']].mean(axis=1)
+df['comm_z'] = (df.comm - df.comm.mean()) / df.comm.std()
+dm = df.dropna(subset=['comm_z'])
+mm = smf.ols('sat ~ ' + ' + '.join(L) + ' + comm_z + ' + ' + '.join(f'{v}:comm_z' for v in L) + ' + ' + CTRL, dm).fit(
+    cov_type='cluster', cov_kwds={'groups': dm.firm})
+out['mod_comm'] = {}
+for v in L:
+    out['mod_comm'][v] = {'p_inter': round(float(mm.pvalues[f'{v}:comm_z']), 4)}
+    for z in [-1, 0, 1]:
+        t = mm.t_test(f'{v} + {z}*{v}:comm_z = 0').summary_frame()
+        out['mod_comm'][v][str(z)] = dict(b=round(float(t['coef'].iloc[0]), 4), lo=round(float(t['Conf. Int. Low'].iloc[0]), 4), hi=round(float(t['Conf. Int. Upp.'].iloc[0]), 4))
+out['gender_part'] = {('female' if k == 1 else 'male'): round(float(g.sup_coach.mean()), 4) for k, g in df.groupby('female')}
+json.dump(out, open('output/results.json', 'w'), ensure_ascii=False, indent=1)
+print('results.json updated with web extras')

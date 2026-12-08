@@ -4,7 +4,7 @@ import statsmodels.formula.api as smf
 from linearmodels.panel import PanelOLS
 warnings.filterwarnings('ignore')
 
-df = pd.read_pickle('/home/claude/pa/hccp_panel.pkl')
+df = pd.read_pickle('output/hccp_panel.pkl')
 L = ['peer_coach', 'sup_coach', 'know_share', 'platform', 'rotation']
 KO = dict(peer_coach='동료 코칭', sup_coach='상사 코칭', know_share='노하우 공유', platform='플랫폼 공유', rotation='직무순환')
 
@@ -23,7 +23,7 @@ print('-- 개인 고정효과 (within R2=%.3f)' % fe.rsquared_within); print(r.r
 pool = smf.ols('sat ~ ' + ' + '.join(L) + ' + tenure + rank_n + C(year)', p.reset_index()).fit(
     cov_type='cluster', cov_kwds={'groups': p.reset_index().pid})
 print('-- 같은 패널 표본의 통합 OLS(비교용)'); print(pool.params[L].rename(index=KO).round(3))
-pd.DataFrame({'FE': fe.params[L], 'FE_p': fe.pvalues[L], 'pooled': pool.params[L]}).to_csv('/home/claude/pa/fe.csv')
+pd.DataFrame({'FE': fe.params[L], 'FE_p': fe.pvalues[L], 'pooled': pool.params[L]}).to_csv('output/fe.csv')
 
 # 교차지연: 2021 -> 2022
 a = df[df.year == 2021].set_index('pid'); b = df[df.year == 2022].set_index('pid')

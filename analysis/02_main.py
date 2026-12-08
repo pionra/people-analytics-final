@@ -4,7 +4,7 @@ import statsmodels.formula.api as smf
 from statsmodels.miscmodels.ordinal_model import OrderedModel
 warnings.filterwarnings('ignore')
 
-df = pd.read_pickle('/home/claude/pa/hccp_panel.pkl')
+df = pd.read_pickle('output/hccp_panel.pkl')
 L = ['peer_coach', 'sup_coach', 'know_share', 'platform', 'rotation']
 KO = dict(peer_coach='동료 코칭', sup_coach='상사 코칭', know_share='노하우 공유', platform='플랫폼 공유', rotation='직무순환')
 CTRL = 'age + I(age**2) + tenure + female + C(edu_grp) + C(rank_grp) + C(ind) + C(size) + C(year)'
@@ -58,4 +58,4 @@ X = pd.get_dummies(df[L + ['age', 'tenure', 'female', 'edu_grp', 'rank_grp', 'in
 om = OrderedModel(df.sat, X, distr='logit').fit(method='bfgs', disp=False, maxiter=500)
 res['순서형 로짓(OR)'] = np.exp(om.params[L])
 print(pd.DataFrame(res).rename(index=KO).round(3))
-pd.DataFrame(res).to_csv('/home/claude/pa/robust.csv')
+pd.DataFrame(res).to_csv('output/robust.csv')

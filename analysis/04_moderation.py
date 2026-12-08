@@ -4,7 +4,7 @@ import statsmodels.formula.api as smf
 from linearmodels.panel import PanelOLS
 warnings.filterwarnings('ignore')
 
-df = pd.read_pickle('/home/claude/pa/hccp_panel.pkl')
+df = pd.read_pickle('output/hccp_panel.pkl')
 L = ['peer_coach', 'sup_coach', 'know_share', 'platform', 'rotation']
 KO = dict(peer_coach='동료 코칭', sup_coach='상사 코칭', know_share='노하우 공유', platform='플랫폼 공유', rotation='직무순환')
 CTRL = 'age + I(age**2) + tenure + female + C(edu_grp) + C(rank_grp) + C(ind) + C(size) + C(year)'

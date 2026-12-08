@@ -1,6 +1,10 @@
-# 원자료는 재배포하지 않습니다
+# 원자료와 분석 중간 산출물은 올리지 않습니다
+data/
+output/
 *.txt
+!requirements.txt
+!vendor/*.txt
 *.pkl
 *.parquet
 *.xlsx
-data/
+__pycache__/

@@ -1,9 +1,8 @@
 import json, matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib import font_manager as fm
-for f in fm.findSystemFonts(fontpaths=['/root/.fonts']): fm.fontManager.addfont(f)
-plt.rcParams['font.family']='Pretendard'; plt.rcParams['axes.unicode_minus']=False
-R=json.load(open('results.json')); L=['sup_coach','platform','know_share','peer_coach','rotation']; KO=R['meta']['labels']
+plt.rcParams['font.family']=['Pretendard','Malgun Gothic','AppleGothic','NanumGothic','sans-serif']  # 설치된 한글 글꼴 순서대로 사용; plt.rcParams['axes.unicode_minus']=False
+R=json.load(open('output/results.json')); L=['sup_coach','platform','know_share','peer_coach','rotation']; KO=R['meta']['labels']
 fig,ax=plt.subplots(figsize=(7.2,3.4),dpi=220)
 for i,v in enumerate(L):
     for k,(key,col,lab,dy) in enumerate([('cross','#257de0','횡단 분석 (전체 38,785건)',-0.16),('fe','#f47230','개인 고정효과 (반복 응답 8,206명)',0.16)]):
@@ -19,4 +18,4 @@ for s in ['top','right','left']: ax.spines[s].set_visible(False)
 ax.spines['bottom'].set_color('#bbb'); ax.grid(axis='x',color='#eee',lw=0.6); ax.set_axisbelow(True)
 ax.set_xlim(-0.07,0.27)
 ax.legend(loc='lower right',fontsize=7.8,frameon=False)
-plt.tight_layout(); plt.savefig('fig1.png',facecolor='white')
+plt.tight_layout(); plt.savefig('output/fig1.png',facecolor='white')

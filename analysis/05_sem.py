@@ -1,7 +1,7 @@
 """05. SEM: 학습 -> 조직 신뢰 풍토(잠재) -> 직무만족(잠재). 2023 횡단, 부트스트랩 간접효과."""
 import pandas as pd, numpy as np, warnings, semopy
 warnings.filterwarnings('ignore')
-df = pd.read_pickle('/home/claude/pa/hccp_panel.pkl')
+df = pd.read_pickle('output/hccp_panel.pkl')
 L = ['peer_coach', 'sup_coach', 'know_share', 'platform', 'rotation']
 KO = dict(peer_coach='동료 코칭', sup_coach='상사 코칭', know_share='노하우 공유', platform='플랫폼 공유', rotation='직무순환')
 d = df[df.year == 2023].dropna(subset=['trust_coop', 'trust_peer', 'fair', 'trust_mgmt', 'sat_work', 'sat_pay', 'sat_rel']).copy()
@@ -41,4 +41,4 @@ res = pd.DataFrame({'a(학습→신뢰)': a.Estimate[L], '직접(학습→만족
                     '간접 95%CI 하한': B.quantile(.025), '간접 95%CI 상한': B.quantile(.975)})
 res['간접 비중'] = res['간접(a×b)'] / (res['간접(a×b)'] + res['직접(학습→만족)'])
 print(res.rename(index=KO).round(3))
-res.to_csv('/home/claude/pa/sem.csv')
+res.to_csv('output/sem.csv')

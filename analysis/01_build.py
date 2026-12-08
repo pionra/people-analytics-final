@@ -1,11 +1,13 @@
 """01. HCCPⅡ 근로자 1~4차 통합 및 분석용 데이터 구축."""
 import pandas as pd, numpy as np
 
-U = '/mnt/user-data/uploads/'
-FILES = {2020: (20, 'f29af7c7-HCCP_2ndWave_Work_1st_v2.txt'),
-         2021: (21, 'e32f1590-HCCP_2ndWave_Work_2nd_v2.txt'),
-         2022: (22, '62b37e91-HCCP_2ndWave_Work_3rd_v3.txt'),
-         2023: (23, 'd5e07258-HCCP_2ndWave_Work_4th.txt')}
+import os
+os.makedirs('output', exist_ok=True)
+U = os.environ.get('HCCP_DIR', 'data') + '/'  # HCCP 원자료 폴더 (기본: ./data)
+FILES = {2020: (20, 'HCCP_2ndWave_Work_1st_v2.txt'),
+         2021: (21, 'HCCP_2ndWave_Work_2nd_v2.txt'),
+         2022: (22, 'HCCP_2ndWave_Work_3rd_v3.txt'),
+         2023: (23, 'HCCP_2ndWave_Work_4th.txt')}
 LEARN = {'Q15A1': 'peer_coach', 'Q15B1': 'sup_coach', 'Q15C1': 'know_share',
          'Q15D1': 'platform', 'Q15E1': 'rotation'}
 EFFECT = {'Q15A2': 'eff_peer', 'Q15B2': 'eff_sup', 'Q15C2': 'eff_share', 'Q15D2': 'eff_plat', 'Q15E2': 'eff_rot'}
@@ -59,7 +61,7 @@ an = df.dropna(subset=core).copy()
 
 # 반복 응답 구조
 an['n_waves'] = an.groupby('pid').year.transform('nunique')
-an.to_pickle('/home/claude/pa/hccp_panel.pkl')
+an.to_pickle('output/hccp_panel.pkl')
 
 print('원자료 응답 수:', flow, '합계', n0)
 for c in core:
