@@ -1,7 +1,9 @@
 import json, matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib import font_manager as fm
-plt.rcParams['font.family']=['Pretendard','Malgun Gothic','AppleGothic','NanumGothic','sans-serif']  # 설치된 한글 글꼴 순서대로 사용; plt.rcParams['axes.unicode_minus']=False
+import logging, platform as _pf; logging.getLogger('matplotlib.font_manager').setLevel(logging.ERROR)
+plt.rcParams['font.family']=(['AppleGothic'] if _pf.system()=='Darwin' else ['Pretendard','Malgun Gothic','NanumGothic'])+['sans-serif']  # 설치된 한글 글꼴 사용
+plt.rcParams['axes.unicode_minus']=False
 R=json.load(open('output/results.json')); L=['sup_coach','platform','know_share','peer_coach','rotation']; KO=R['meta']['labels']
 fig,ax=plt.subplots(figsize=(7.2,3.4),dpi=220)
 for i,v in enumerate(L):

@@ -40,6 +40,9 @@ for k in ['by_size', 'by_ind']:
     out[k + '_n'] = df[col].value_counts().astype(int).to_dict()
 sem = pd.read_csv('output/sem.csv', index_col=0)
 out['sem'] = {v: {k: round(float(sem.loc[v, k]), 4) for k in sem.columns} for v in L}
+out['sem_fit'] = {k: float(v) for k, v in pd.read_csv('output/sem_fit.csv', index_col=0).iloc[:, 0].items()}
+out['sem_b'] = {k: round(float(v), 4) for k, v in pd.read_csv('output/sem_b.csv', index_col=0).iloc[:, 0].items()}
+out['sem_measurement'] = pd.read_csv('output/sem_measurement.csv').to_dict('records')
 json.dump(out, open('output/results.json', 'w'), ensure_ascii=False, indent=1)
 print('saved', len(json.dumps(out)), 'bytes')
 print('FE(만족 4~5점 확률):', {KO[v]: out['fe_high'][v]['b'] for v in L})
