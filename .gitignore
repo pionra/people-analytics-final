@@ -8,3 +8,6 @@ output/
 *.parquet
 *.xlsx
 __pycache__/
+
+# 재현 실행 기록은 공개 (집계 결과만 포함)
+!logs/*.txt
